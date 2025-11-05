@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlockEstate - Connection Diagnostics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #718096;
+            margin-bottom: 30px;
+        }
+        .status-item {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .status-item h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .status-item p {
+            color: #4a5568;
+            line-height: 1.6;
+        }
+        .status-icon {
+            font-size: 1.5em;
+        }
+        .status-pass {
+            border-color: #48bb78;
+            background: #f0fff4;
+        }
+        .status-fail {
+            border-color: #f56565;
+            background: #fff5f5;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        .code-block {
+            background: #2d3748;
+            color: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .actions {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Connection Diagnostics</h1>
+        <p class="subtitle">Let's figure out what's wrong and fix it!</p>
+
+        <div id="diagnostics">
+            <div class="status-item">
+                <h3><span class="status-icon">⏳</span> Running diagnostics...</h3>
+                <p>Please wait while we check your setup...</p>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn" onclick="runDiagnostics()">🔄 Run Diagnostics Again</button>
+            <button class="btn" onclick="window.location.href='index.html'">🏠 Go to Main App</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <script>
+        const CONTRACT_ADDRESS = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+        const HARDHAT_RPC = "http://127.0.0.1:8545";
+        const CHAIN_ID = 31337;
+
+        async function runDiagnostics() {
+            const diagnosticsDiv = document.getElementById('diagnostics');
+            diagnosticsDiv.innerHTML = '<div class="status-item"><h3><span class="status-icon">⏳</span> Running diagnostics...</h3></div>';
+
+            const results = [];
+
+            // Test 1: Check if ethers.js is loaded
+            results.push(await checkEthersJS());
+
+            // Test 2: Check if MetaMask is installed
+            results.push(await checkMetaMask());
+
+            // Test 3: Check Hardhat node connectivity
+            results.push(await checkHardhatNode());
+
+            // Test 4: Check contract deployment
+            results.push(await checkContract());
+
+            // Test 5: Check MetaMask network
+            results.push(await checkMetaMaskNetwork());
+
+            // Display results
+            displayResults(results);
+        }
+
+        async function checkEthersJS() {
+            if (typeof ethers !== 'undefined') {
+                return {
+                    name: 'Ethers.js Library',
+                    status: 'pass',
+                    message: `✅ Ethers.js ${ethers.version} is loaded correctly`
+                };
+            } else {
+                return {
+                    name: 'Ethers.js Library',
+                    status: 'fail',
+                    message: '❌ Ethers.js library not loaded. Check your internet connection.'
+                };
+            }
+        }
+
+        async function checkMetaMask() {
+            if (typeof window.ethereum !== 'undefined') {
+                return {
+                    name: 'MetaMask Installation',
+                    status: 'pass',
+                    message: '✅ MetaMask is installed'
+                };
+            } else {
+                return {
+                    name: 'MetaMask Installation',
+                    status: 'fail',
+                    message: '❌ MetaMask is not installed. Please install MetaMask extension.'
+                };
+            }
+        }
+
+        async function checkHardhatNode() {
+            try {
+                const provider = new ethers.providers.JsonRpcProvider(HARDHAT_RPC);
+                const blockNumber = await provider.getBlockNumber();
+                return {
+                    name: 'Hardhat Node Connection',
+                    status: 'pass',
+                    message: `✅ Connected to Hardhat node. Current block: ${blockNumber}`
+                };
+            } catch (error) {
+                return {
+                    name: 'Hardhat Node Connection',
+                    status: 'fail',
+                    message: `❌ Cannot connect to Hardhat node at ${HARDHAT_RPC}. Make sure "npx hardhat node" is running.`,
+                    details: error.message
+                };
+            }
+        }
+
+        async function checkContract() {
+            try {
+                const provider = new ethers.providers.JsonRpcProvider(HARDHAT_RPC);
+                const code = await provider.getCode(CONTRACT_ADDRESS);
+                
+                if (code === '0x') {
+                    return {
+                        name: 'Smart Contract Deployment',
+                        status: 'fail',
+                        message: `❌ No contract found at ${CONTRACT_ADDRESS}. Please deploy the contract.`
+                    };
+                } else {
+                    return {
+                        name: 'Smart Contract Deployment',
+                        status: 'pass',
+                        message: `✅ Contract deployed at ${CONTRACT_ADDRESS}`,
+                        details: `Contract size: ${(code.length - 2) / 2} bytes`
+                    };
+                }
+            } catch (error) {
+                return {
+                    name: 'Smart Contract Deployment',
+                    status: 'fail',
+                    message: '❌ Error checking contract deployment',
+                    details: error.message
+                };
+            }
+        }
+
+        async function checkMetaMaskNetwork() {
+            try {
+                if (typeof window.ethereum === 'undefined') {
+                    return {
+                        name: 'MetaMask Network',
+                        status: 'fail',
+                        message: '❌ MetaMask not available'
+                    };
+                }
+
+                const provider = new ethers.providers.Web3Provider(window.ethereum);
+                const network = await provider.getNetwork();
+                
+                if (network.chainId === CHAIN_ID) {
+                    return {
+                        name: 'MetaMask Network',
+                        status: 'pass',
+                        message: `✅ MetaMask is on Hardhat network (Chain ID: ${network.chainId})`
+                    };
+                } else {
+                    return {
+                        name: 'MetaMask Network',
+                        status: 'fail',
+                        message: `❌ MetaMask is on wrong network (Chain ID: ${network.chainId}). Please switch to Hardhat Local (Chain ID: ${CHAIN_ID})`
+                    };
+                }
+            } catch (error) {
+                return {
+                    name: 'MetaMask Network',
+                    status: 'fail',
+                    message: '❌ Cannot check MetaMask network. Please connect MetaMask first.',
+                    details: error.message
+                };
+            }
+        }
+
+        function displayResults(results) {
+            const diagnosticsDiv = document.getElementById('diagnostics');
+            let html = '';
+
+            const allPass = results.every(r => r.status === 'pass');
+            
+            if (allPass) {
+                html += `
+                    <div class="status-item status-pass">
+                        <h3><span class="status-icon">🎉</span> All Systems Go!</h3>
+                        <p>Everything looks good! You should be able to use the application now.</p>
+                        <button class="btn" onclick="window.location.href='index.html'">Go to Application →</button>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="status-item status-fail">
+                        <h3><span class="status-icon">⚠️</span> Issues Detected</h3>
+                        <p>Found some issues that need to be fixed:</p>
+                    </div>
+                `;
+            }
+
+            results.forEach(result => {
+                const statusClass = result.status === 'pass' ? 'status-pass' : 'status-fail';
+                html += `
+                    <div class="status-item ${statusClass}">
+                        <h3>${result.name}</h3>
+                        <p>${result.message}</p>
+                        ${result.details ? `<div class="code-block">${result.details}</div>` : ''}
+                    </div>
+                `;
+            });
+
+            // Add fix suggestions if there are failures
+            const failures = results.filter(r => r.status === 'fail');
+            if (failures.length > 0) {
+                html += `
+                    <div class="status-item">
+                        <h3><span class="status-icon">💡</span> How to Fix</h3>
+                        <ol style="margin-left: 20px; line-height: 2;">
+                            ${failures.some(f => f.name.includes('Hardhat')) ? '<li>Make sure Hardhat node is running: <code>npx hardhat node</code></li>' : ''}
+                            ${failures.some(f => f.name.includes('Contract')) ? '<li>Deploy the contract: <code>npx hardhat run scripts/deploy.js --network localhost</code></li>' : ''}
+                            ${failures.some(f => f.name.includes('MetaMask Network')) ? '<li>Switch MetaMask to Hardhat Local network (Chain ID: 31337)</li>' : ''}
+                            ${failures.some(f => f.name.includes('MetaMask Installation')) ? '<li>Install MetaMask browser extension from <a href="https://metamask.io" target="_blank">metamask.io</a></li>' : ''}
+                            <li>If you see "circuit breaker" error: Go to MetaMask → Settings → Advanced → Reset Account</li>
+                            <li>Clear browser cache and refresh the page</li>
+                        </ol>
+                    </div>
+                `;
+            }
+
+            diagnosticsDiv.innerHTML = html;
+        }
+
+        // Run diagnostics on page load
+        window.addEventListener('load', runDiagnostics);
+    </script>
+</body>
+</html>

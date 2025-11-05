@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decentralized Real Estate Platform | Blockchain Property Listings</title>
+    <meta name="description" content="A transparent, blockchain-based property listing platform built on Ethereum">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <h1 class="platform-title">🏠 BlockEstate</h1>
+                    <p class="platform-subtitle">Decentralized Real Estate Listings</p>
+                </div>
+                <div class="connection-section">
+                    <button id="connectWallet" class="btn btn-primary">
+                        <span class="btn-icon">🦊</span>
+                        Connect MetaMask
+                    </button>
+                    <div id="walletInfo" class="wallet-info hidden">
+                        <div class="wallet-status">
+                            <span class="status-indicator"></span>
+                            <span class="status-text">Connected</span>
+                        </div>
+                        <div class="wallet-details">
+                            <p class="account-label">Account:</p>
+                            <p id="connectedAccount" class="account-address">Not connected</p>
+                            <p class="network-label">Network:</p>
+                            <p id="networkInfo" class="network-info">Unknown</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            
+            <!-- Platform Owner Admin Section -->
+            <section id="adminSection" class="admin-section section hidden">
+                <div class="section-header">
+                    <h2 class="section-title">🔧 Platform Administration</h2>
+                    <p class="section-description">Manage realtor registrations (Platform Owner Only)</p>
+                </div>
+                <div class="admin-card">
+                    <form id="realtorRegistrationForm" class="form">
+                        <div class="form-group">
+                            <label for="realtorAddress" class="form-label">Realtor Ethereum Address</label>
+                            <input 
+                                type="text" 
+                                id="realtorAddress" 
+                                class="form-input"
+                                placeholder="0x742d35Cc6635C0532925a3b8D6c6e24e8e6b2e6e"
+                                pattern="^0x[a-fA-F0-9]{40}$"
+                                title="Please enter a valid Ethereum address"
+                                required
+                            >
+                            <small class="form-help">Enter the Ethereum address of the realtor to register</small>
+                        </div>
+                        <button type="submit" class="btn btn-secondary">
+                            <span class="btn-icon">👤</span>
+                            Register Realtor
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Realtor Property Listing Section -->
+            <section id="realtorSection" class="realtor-section section hidden">
+                <div class="section-header">
+                    <h2 class="section-title">🏡 List New Property</h2>
+                    <p class="section-description">Add a new property listing to the blockchain (Registered Realtors Only)</p>
+                </div>
+                <div class="realtor-card">
+                    <form id="propertyListingForm" class="form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="propertyAddress" class="form-label">Property Address</label>
+                                <input 
+                                    type="text" 
+                                    id="propertyAddress" 
+                                    class="form-input"
+                                    placeholder="123 Main Street, City, State, ZIP"
+                                    required
+                                >
+                            </div>
+                            <div class="form-group">
+                                <label for="propertyPrice" class="form-label">Price (ETH)</label>
+                                <input 
+                                    type="number" 
+                                    id="propertyPrice" 
+                                    class="form-input"
+                                    placeholder="1.5"
+                                    min="0"
+                                    step="0.001"
+                                    required
+                                >
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="propertyDescription" class="form-label">Property Description</label>
+                            <textarea 
+                                id="propertyDescription" 
+                                class="form-textarea"
+                                placeholder="Describe the property features, amenities, and other details..."
+                                rows="4"
+                                required
+                            ></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <span class="btn-icon">📝</span>
+                            List Property
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Public Property Listings Section -->
+            <section class="listings-section section">
+                <div class="section-header">
+                    <h2 class="section-title">🌍 Public Property Listings</h2>
+                    <p class="section-description">Browse all available properties on the blockchain</p>
+                    <div class="listings-stats">
+                        <span class="stat-item">
+                            <span class="stat-label">Total Properties:</span>
+                            <span id="totalPropertiesCount" class="stat-value">0</span>
+                        </span>
+                        <button id="refreshListings" class="btn btn-outline">
+                            <span class="btn-icon">🔄</span>
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Loading State -->
+                <div id="loadingState" class="loading-state">
+                    <div class="loading-spinner"></div>
+                    <p>Loading properties from blockchain...</p>
+                </div>
+                
+                <!-- No Properties State -->
+                <div id="noPropertiesState" class="no-properties-state hidden">
+                    <div class="empty-state-icon">🏘️</div>
+                    <h3>No Properties Listed</h3>
+                    <p>Be the first to list a property on the blockchain!</p>
+                </div>
+                
+                <!-- Properties Grid -->
+                <div id="propertiesGrid" class="properties-grid">
+                    <!-- Property cards will be dynamically inserted here -->
+                </div>
+            </section>
+
+            <!-- Property Management Section (for property owners) -->
+            <section id="propertyManagementSection" class="property-management-section section hidden">
+                <div class="section-header">
+                    <h2 class="section-title">🔧 My Property Management</h2>
+                    <p class="section-description">Manage your listed properties</p>
+                </div>
+                <div id="myPropertiesGrid" class="properties-grid">
+                    <!-- User's properties will be displayed here -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p class="footer-text">
+                &copy; 2024 BlockEstate - Decentralized Real Estate Platform | 
+                <span class="footer-tech">Built with Ethereum & Solidity</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Notification System -->
+    <div id="notificationContainer" class="notification-container">
+        <!-- Notifications will be dynamically added here -->
+    </div>
+
+    <!-- JavaScript Dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <script>
+        // Fallback ethers loading check
+        if (typeof ethers === 'undefined') {
+            console.error('Ethers.js failed to load from CDN');
+            document.body.innerHTML = '<div style="text-align: center; padding: 50px; color: red;"><h2>Error: Ethers.js Library Not Loaded</h2><p>Please check your internet connection and refresh the page.</p></div>';
+        }
+    </script>
+    <script src="js/app.js"></script>
+</body>
+</html>
